@@ -1,101 +1,95 @@
-import Image from "next/image";
+'use client';
+
+import { QuestionCard } from '@/components/features/QuestionCard';
+import { FilterItem } from '@/components/features/FilterList';
+import { Header } from '@/components/layout/Header';
+import { Sidebar } from '@/components/layout/Sidebar';
+import { useState } from 'react';
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [votes, setVotes] = useState(42);
+  const [hasVoted, setHasVoted] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  // Filter state
+  const [classFilters, setClassFilters] = useState<FilterItem[]>([
+    { id: '9a', label: '9.A', active: false },
+    { id: '10b', label: '10.B', active: true },
+    { id: '11b', label: '11.B', active: false },
+    { id: '12b', label: '12.B', active: false },
+  ]);
+
+  const [subjectFilters, setSubjectFilters] = useState<FilterItem[]>([
+    { id: 'math', label: 'MATEMATIKA', count: 24 },
+    { id: 'physics', label: 'FIZIKA', count: 18 },
+    { id: 'literature', label: 'IRODALOM', count: 12 },
+    { id: 'history', label: 'TÖRTÉNELEM', count: 8 },
+    { id: 'chemistry', label: 'KÉMIA', count: 15 },
+  ]);
+
+  const handleVote = () => {
+    if (hasVoted) {
+      setVotes(votes - 1);
+      setHasVoted(false);
+    } else {
+      setVotes(votes + 1);
+      setHasVoted(true);
+    }
+  };
+
+  const handleClassFilterClick = (id: string) => {
+    setClassFilters(
+      classFilters.map((f) => ({ ...f, active: f.id === id ? !f.active : f.active }))
+    );
+  };
+
+  const handleSubjectFilterClick = (id: string) => {
+    alert(`Subject filter clicked: ${id}`);
+  };
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <Header
+        onSearch={(query) => console.log('Search:', query)}
+        onProgressClick={() => alert('Progress clicked!')}
+        onNewQuestionClick={() => alert('New question clicked!')}
+        onProfileClick={() => alert('Profile clicked!')}
+      />
+
+      <div className="max-w-7xl mx-auto p-8">
+        {/* Main Layout with Sidebar */}
+        <div className="flex gap-8">
+          <Sidebar
+            classFilters={classFilters}
+            subjectFilters={subjectFilters}
+            onClassFilterClick={handleClassFilterClick}
+            onSubjectFilterClick={handleSubjectFilterClick}
+          />
+
+          {/* Main Content */}
+          <div className="flex-1 space-y-6">
+            <QuestionCard
+              tags={[
+                { label: '10.B' },
+                { label: 'FIZIKA' },
+                { label: 'VIZSGA FELKÉSZÜLÉS', variant: 'outlined' },
+              ]}
+              timeAgo="2 PERCE"
+              title="Valaki el tudná magyarázni a különbséget a centripetális és a centrifugális erő között? Mindig összekeverem őket a 45. oldalon lévő körmozgásos feladatoknál."
+              votes={votes}
+              hasVoted={hasVoted}
+              onVote={handleVote}
+              answerCount={8}
+              answerPreview={{
+                title: 'AI GYORS ÖSSZEFOGLALÓ',
+                content:
+                  'A felhasználó a körmozgás erőivel (centripetális vs centrifugális) kapcsolatban bizonytalankodik, kifejezetten a 45. oldali feladatokra fókuszálva.',
+              }}
+              onAnswer={() => alert('Válaszolok!')}
+              onShare={() => alert('Megosztás!')}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
     </div>
   );
 }
